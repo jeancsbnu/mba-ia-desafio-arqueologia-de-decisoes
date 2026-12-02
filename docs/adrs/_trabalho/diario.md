@@ -106,7 +106,33 @@ O `verificar-adrs.sh` ganhou a conferência do índice:
 
 Resultado: 12 setas para 12 relações, 8 descartes, 0 falhas. Testado plantando uma data errada, uma seta a mais e uma a menos: acusou as 3.
 
-A renderização não deu para testar localmente: o navegador do app abre arquivos locais como imagem estática, sem rodar o Mermaid. Ficou para conferir no GitHub depois do push, que é onde o avaliador olha.
+A renderização não deu para testar localmente: o navegador do app abre arquivos locais como imagem estática, sem rodar o Mermaid. Foi conferida no GitHub depois do push (`79137ea`), abrindo `docs/adrs/README.md` no Chrome. O GitHub trocou o bloco pelo visualizador de Mermaid, e o diagrama aparece inteiro: 16 nós, 12 setas com o tipo no rótulo e as ADRs 003 e 004 com o estilo de substituídas.
+
+## 2026-12-02: HLD do estado atual (Fase 5)
+
+O HLD não partiu do `docs/ARQUITETURA.md`, que descreve 2019. Partiu de dois levantamentos do HEAD feitos em paralelo por agentes, com arquivo e linha em cada fato:
+
+- a aplicação: rotas, autenticação, tenancy, lembretes, anexos, criptografia, agenda, eventos, comandos e configuração;
+- dados e infraestrutura: o esquema final das migrations, os seeders, o compose, o Docker, o nginx, o `.env.example`, os testes e o que falta no repositório.
+
+Prompt do levantamento da aplicação (resumido; o de infraestrutura segue o mesmo molde):
+
+```text
+Preciso de um inventário factual do código de uma aplicação Laravel 10 (PHP 8.2), como ela está no HEAD do repositório, para escrever um High Level Design. Não edite nada; só leia.
+Ignore as pastas docs/ e contexto/ (são documentação, parte dela desatualizada); descreva só o que o CÓDIGO faz hoje.
+Entregue, em português, em seções curtas com arquivo:linha em cada afirmação: rotas; autenticação e autorização; multi-tenancy (inclusive cada ponto em que o código contorna o escopo); lembretes; anexos; criptografia; agenda; comandos; configurações; pontos que um arquiteto deveria saber (só fatos).
+Seja preciso e não especule: se algo não está no código, diga que não está.
+```
+
+Os pontos que viraram riscos foram conferidos por amostragem no código antes de entrar no texto. Exemplos: `tenant_id` aceita nulo; o painel marca consulta sem transação; nenhum código verifica papel; o login do painel não tem limite de tentativas; não há CI nem IaC.
+
+O levantamento trouxe um fato que contradizia uma ADR: o `$proxies = '*'` de 2021 (ADR-011) saiu do `TrustProxies` no upgrade para o Laravel 10 (`40d1dc9`). A ADR-011 ganhou uma nota de evolução, e o HLD registra o efeito nos riscos (R9).
+
+Conferências:
+
+- 5 hashes e 55 caminhos do HLD conferidos pelo script;
+- as 14 ADRs em vigor linkadas, e nenhuma substituída;
+- mecanismos extintos só aparecem na seção "Fontes desatualizadas".
 
 ---
 

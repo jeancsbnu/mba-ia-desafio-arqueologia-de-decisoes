@@ -45,12 +45,16 @@ No repositório, a mudança aparece em quatro commits:
 - Rodar mais de uma instância expôs o estado guardado na própria máquina. Em 2021-08-10, com a segunda instância atrás do balanceador, anexos davam 404 e usuários eram deslogados (`contexto/slack/arquitetura.md`, linhas 113–118). Isso levou às [ADR-012](ADR-012-anexos-no-s3-com-url-pre-assinada.md) e [ADR-013](ADR-013-sessao-no-redis.md).
 - Em 2024-02, uma atualização do RDS foi agendada para uma quinta às 22h, com uns 10 minutos de indisponibilidade (linha 159).
 
+### Evolução
+
+- No upgrade para o Laravel 10 (`40d1dc9`, 2023-07-11), a linha `$proxies = '*'` saiu do `app/Http/Middleware/TrustProxies.php`. No HEAD, a propriedade está declarada sem valor, e nenhum proxy é tratado como confiável.
+
 ### Substituição
 
 Substitui a [ADR-003](ADR-003-producao-em-uma-vps-unica.md). O desligamento da VPS estava marcado para 30 de junho de 2021 (linha 105).
 
 ## Evidências
 
-- **Commits:** `69b2887` (2021-05-11, configuração para rodar atrás do load balancer), `cad4e26` (2021-06-08, remove o script de deploy da VPS), `d93c79b` (2021-06-15, scheduler em contêiner próprio), `3f8c39d` (2021-06-22, rota de health check).
+- **Commits:** `69b2887` (2021-05-11, configuração para rodar atrás do load balancer), `cad4e26` (2021-06-08, remove o script de deploy da VPS), `d93c79b` (2021-06-15, scheduler em contêiner próprio), `3f8c39d` (2021-06-22, rota de health check), `40d1dc9` (2023-07-11, upgrade para Laravel 10, que tira o `$proxies = '*'`).
 - **Arquivos:** `app/Http/Middleware/TrustProxies.php`, `scripts/deploy.sh` (removido em `cad4e26`), `docker-compose.yml`, `routes/web.php`, `tests/Feature/HealthTest.php`.
 - **Rastros:** `contexto/slack/arquitetura.md` (linhas 28, 105, 113–118 e 159); `docs/postmortems/2022-04-12-deploy-travado.md` (linhas 25–32).
