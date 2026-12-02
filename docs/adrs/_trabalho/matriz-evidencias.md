@@ -1,6 +1,6 @@
 # Matriz de evidências (Fase 1)
 
-Intermediário de trabalho: não é ADR. Cada linha liga uma decisão candidata às provas (commit, arquivo, rastro com linha) e marca o que as fontes **não** respondem.
+Intermediário de trabalho: não é ADR. A classificação final, a numeração e as relações estão em [triagem.md](triagem.md). Cada linha liga uma decisão candidata às provas (commit, arquivo, rastro com linha) e marca o que as fontes **não** respondem.
 
 Convenções:
 
@@ -18,8 +18,8 @@ Rastros abreviados: `kickoff` = `contexto/atas/2019-04-02-kickoff-tecnico.md`; `
 
 | ID | Decisão candidata | Data candidata | Janela | Relações sustentadas | Lacunas | Divergência | Classe |
 |---|---|---|---|---|---|---|---|
-| A | Monólito Laravel com telas em Blade, sem front separado | 2019-04-02 | 2019-04-01 → 2019-04-04 | | | | ADR |
-| B | PostgreSQL como banco | 2019-04-02 | 2019-04-01 → 2019-04-02 | D depende de B | porquê e alternativas | | avaliar |
+| A | Monólito Laravel com telas em Blade, sem front separado | 2019-04-01 (era 04-02; corrigida na Fase 3) | 2019-04-01 → 2019-04-04 | | | | ADR |
+| B | PostgreSQL como banco | 2019-04-01 (era 04-02; corrigida na Fase 3) | 2019-04-01 (único commit) | D depende de B | porquê e alternativas | | avaliar |
 | C | Produção numa VPS única, deploy por script | 2019-04-02 | 2019-04-02 → 2019-06-25 | substituída por I | porquê e alternativas | | avaliar |
 | D | Um schema por clínica no mesmo banco | 2019-04-02 | 2019-04-02 → 2019-05-17 | substituída por K | | | ADR |
 | E | Lembrete por e-mail, enviado de forma síncrona por comando agendado | 2019-06-04 | 2019-04-02 → 2019-06-04 | substituída por F | alternativas | | avaliar |
@@ -221,7 +221,7 @@ ADR + avaliar = 17. O máximo é 16: a Fase 2 corta pelos 3 Es.
 - **Porquê:** tempo de migration crescendo com o número de clínicas e estado misto durante o deploy (ata-tenancy 16–17, 55).
 - **Alternativas:** (a) migrations em paralelo por schema (23–27); (b) um banco por clínica (29–33); (c) schema único com RLS do Postgres (35–44); (d) escolhida (46–55).
 - **Riscos registrados:** consulta fora do escopo global (`DB::table`, `withoutGlobalScopes`), mitigada por testes de isolamento e revisão (57–60).
-- **Plano × código** (achado do `adr-map`, conferido): a ata (linha 52) previa o tenant identificado "do token, na API" e "os jobs carregam o `tenant_id` no payload". A API identificou o tenant por cabeçalho (`app/Http/Middleware/IdentificarTenantPorCabecalho.php`, criado em `827b1b7`) e passou ao dono do token 14 dias depois (`9356b12`), alinhando-se à ata. Já o job perdeu o `tenantId` em `827b1b7` e o worker não ativa o `TenantContext`; o `TenantScope` só filtra com contexto ativo, e o isolamento dos lembretes depende de `app/Console/Commands/EnfileirarLembretes.php` filtrar por `tenant_id`. Registrar na ADR como fato de implementação, sem juízo; o risco vai para o HLD.
+- **Plano × código** (achado do `adr-map`, conferido): a ata (linha 52) previa o tenant identificado "do token, na API" e "os jobs carregam o `tenant_id` no payload". A API identificou o tenant por cabeçalho (`app/Http/Middleware/IdentificarTenantPorCabecalho.php`, criado em `827b1b7`) e passou ao dono do token 14 dias depois (`9356b12`), alinhando-se à ata. Já o job perdeu o `tenantId` em `827b1b7` e o worker não ativa o `TenantContext`; o `TenantScope` só filtra com contexto ativo. **Correção da revisão adversária:** em `827b1b7`, o `app/Console/Commands/EnfileirarLembretes.php` consultava os agendamentos de todas as clínicas de uma vez, sem filtro por `tenant_id`; o laço por clínica com filtro só entrou no hotfix `81c9949` (2022-11-08). No HEAD, o isolamento dos lembretes depende desse filtro explícito. Registrar na ADR como fato de implementação, sem juízo; o risco vai para o HLD.
 - **Consequências nas fontes:** migration roda uma vez só; RDS menor como efeito colateral (62); bug de fuso nos lembretes introduzido na reescrita da unificação (#geral 30–32).
 - **Relações:** substitui D; depende de L.
 - **Divergência:** #geral (linha 103) diz "a unificação do banco foi pra economizar no RDS" (Helena, 2023-10-17), confirmada de passagem pelo Thiago (104). A ata (linha 62) diz que economia **não foi motivo** e que o Rafael pediu para não vender a mudança assim. **Fonte adotada: a ata**: escrita no dia da decisão por quem decidiu (participantes na linha 7, sem a Helena), com a frase explícita; a mensagem de 2023 é lembrança de quem não estava na reunião, e o Thiago confirma a queda de custo, não o motivo.
@@ -244,7 +244,7 @@ ADR + avaliar = 17. O máximo é 16: a Fase 2 corta pelos 3 Es.
 
 | Candidato | Evidência | Por que fica de fora (3 Es) |
 |---|---|---|
-| Remoção do `EmailCanal` | `5b4aca3` (2023-12-05); `ecca671` (`LEMBRETES_CANAL=sms` desde 2020-03-16); `16d93d2` (`FabricaDeCanais` sem e-mail desde 2023-09-12) | limpeza de código morto: o e-mail deixou de ser canal em 2020 (G2) e saiu da fábrica em 2023 (M). Não há decisão nova |
+| Remoção do `EmailCanal` | `5b4aca3` (2023-12-05); `16d93d2` (`FabricaDeCanais` sem e-mail desde 2023-09-12); #geral (linha 86, "sai SMS como antes") | limpeza de código que não era mais alcançado desde 2023-09-12; o SMS já era o canal "de antes". Não há decisão nova. (Quando exatamente o e-mail deixou de ser usado em todas as clínicas as fontes não dizem: o `LEMBRETES_CANAL=sms` de `ecca671` é só o `.env.example`.) |
 | php-cs-fixer → Pint | `d179407`, `97ab0bf`; #geral (linhas 49–53) | ferramenta de formatação, não estrutural |
 | Upgrades de Laravel/PHP e de versão de Postgres/Redis | `5f57d55`, `2069974`, `9cae2ef`, `40d1dc9`, `ea99585`, `3962b4f`, `c83bd4a` | manutenção, não muda a arquitetura |
 | Ajuste de `timeout`/`tries`/`backoff` dos jobs | `83763e2`; #arquitetura (linhas 162–166) | calibração de configuração dentro de F |

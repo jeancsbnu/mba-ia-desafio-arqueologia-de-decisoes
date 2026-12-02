@@ -51,6 +51,42 @@ Feita em paralelo ao plugin, sem olhar a saída dele: `docs/adrs/_trabalho/matri
 
 Conferência com o script: `81 hashes, 69 caminhos; falhas: 0`.
 
+## 2026-12-02: triagem (Fase 2)
+
+O critério veio do próprio prompt do plugin do curso (`agents/adr-analyzer.md` do `adrs-management`): passo 0 (infraestrutura, framework, ORM e estilo de API sempre viram ADR), sinais de alerta (domínio, fluxo de negócio, configuração, implementação trivial, granular demais) e 3 Es (estrutural, evidente, estável). A IA aplicou isso às 17 candidatas e levou ao autor, com recomendação, os casos de julgamento:
+
+- sessão no Redis: a IA recomendou deixar fora (configuração); **o autor decidiu ADR própria**, por ser o que deixa a aplicação sem estado;
+- interface `CanalLembrete` e SMS: duas ADRs (autor seguiu a recomendação);
+- Sentry: ADR com `Needs Input` (autor seguiu a recomendação);
+- com isso o conjunto ia a 17; a IA recomendou cortar o envio síncrono dos lembretes, por ter sido assumido como provisório ("por enquanto síncrono mesmo"), e o autor aceitou.
+
+Resultado em `docs/adrs/_trabalho/triagem.md`: 16 ADRs numeradas por data, 10 relações com a sustentação de cada uma, 15 descartes com a justificativa pelos 3 Es.
+
+## 2026-12-02: ADRs (Fase 3)
+
+As 16 ADRs foram escritas pelo Claude Code a partir da matriz e da triagem, não pelo `adr-generate` do plugin: o gerador exige a etapa `adr-identify` e, segundo o próprio enunciado, entrega fora do formato pedido (status traduzidos, data em outro formato, sem commits). Formato adotado: MADR com títulos em português, metadados `Status`/`Data`/`Decisores`/`Relações` (termos de relação em inglês, como o enunciado pede), seção de Evidências com commits, arquivos e rastros com linha, e `> **Needs Input:**` onde as fontes não respondem.
+
+Conferência automática com um segundo script, `verificar-adrs.sh` (fora do repositório). Ele confere:
+
+- quantidade, nome e numeração das ADRs;
+- ordem das datas e status no vocabulário do curso;
+- seções obrigatórias;
+- pelo menos um hash e um caminho por ADR;
+- data igual à de um commit ou rastro citado;
+- reciprocidade das relações e status `Superseded`.
+
+Resultado: 16 ADRs, 0 falhas, as 10 relações da triagem. O script foi testado estragando duas ADRs de propósito (data trocada e relação apagada) e acusou as 4 falhas esperadas. O `verificar-evidencias.sh` conferiu 68 hashes e 122 caminhos sem falha.
+
+Revisão adversária: três agentes revisores, sem acesso à matriz, conferindo cada afirmação das ADRs contra as fontes (prompt abaixo, o mesmo para os três, mudando só a faixa de ADRs).
+
+```text
+Você é um revisor adversarial de ADRs reconstruídas de um sistema legado. Seu trabalho é achar afirmações que NÃO se sustentam nas fontes. Não edite nenhum arquivo; só leia e reporte.
+[...]
+Fontes válidas (as únicas): o código e o histórico git do repositório; contexto/ (atas, e-mail, Slack); docs/ARQUITETURA.md; docs/postmortems/. Nada mais conta como fonte, nem conhecimento geral.
+Regras: motivos, alternativas e consequências vêm das fontes, o resto é Needs Input; citações entre aspas literais; referências de linha apontando para o trecho certo; descrições de commits batendo com git show --stat; atribuições corretas; nenhuma opinião nem decisão nova; data coincidindo com commit ou rastro citado.
+Reporte SOMENTE problemas reais, cada um com o trecho, o problema, a evidência e a correção sugerida.
+```
+
 ---
 
 ## Erros da IA percebidos
@@ -60,6 +96,7 @@ Conferência com o script: `81 hashes, 69 caminhos; falhas: 0`.
 - **O que a IA afirmou:** no mapa preliminar do checklist, a remoção do canal de e-mail dos lembretes (`5b4aca3`, 2023-12-05, "chore: remove canal de e-mail dos lembretes") aparecia como decisão arquitetural candidata a ADR, com `Needs Input` no porquê.
 - **Evidência que denunciou:** `git show ecca671:.env.example` mostra `LEMBRETES_CANAL=sms` desde 2020-03-16; `git show 8aad430:app/Providers/AppServiceProvider.php` mostra que o e-mail só era usado quando o canal configurado não era SMS; `git show 16d93d2:app/Lembretes/FabricaDeCanais.php` mostra que, desde 2023-09-12, a fábrica só conhece `whatsapp` e `sms`. O `EmailCanal` era código morto havia três meses.
 - **Correção:** a remoção saiu das candidatas e foi para a lista do que não pede ADR (limpeza de código morto). As decisões reais são a troca de canal de 2020 (G2) e o WhatsApp com fallback de 2023 (M).
+- **Ressalva posterior (erro 10):** o `.env.example` de `ecca671` não prova que o e-mail parou em 2020. A prova que sustenta o descarte é `16d93d2` mais o "sai SMS como antes" de 2023.
 
 ### 2. Afirmação errada sobre o que está versionado
 
@@ -92,6 +129,47 @@ Conferência com o script: `81 hashes, 69 caminhos; falhas: 0`.
 - **O que a IA afirmou:** o plugin também listou a remoção do canal de e-mail (`5b4aca3`) como candidata forte, "sem rastro", dizendo que o e-mail deixou de ser canal só em 2023 (`16d93d2`).
 - **Evidência que denunciou:** a mesma do erro 1. #arquitetura linhas 59 e 65 ("um canal pra todo mundo, configurado no .env"; SMS para todas as clínicas em março de 2020) e `LEMBRETES_CANAL=sms` no `.env.example` desde `ecca671`.
 - **Correção:** já estava nos descartes. Duas passagens independentes de IA caíram no título do commit; só o `git show` do estado anterior resolve.
+
+### 7. Benefício inferido apresentado como fato (ADR-008)
+
+- **O que a IA escreveu:** na primeira versão da ADR-008, como consequência positiva do SMS, que "o lembrete passou a chegar num canal que o paciente lê mais que o e-mail", apoiado nos 18% de faltas com SMS citados em 2023.
+- **Evidência que denunciou:** nenhuma fonte mede a leitura do SMS contra a do e-mail; os 18% são das clínicas do piloto do WhatsApp em 2023 (`contexto/slack/geral.md`, linhas 87 e 94), não um efeito medido da troca de 2020. A frase era a inferência plausível que o enunciado manda marcar como Needs Input.
+- **Correção:** a consequência positiva ficou restrita ao que as fontes dizem (o pedido das clínicas atendido, o provedor escolhido), e o efeito sobre as faltas virou `Needs Input`.
+
+### 8. O comando de lembretes "filtrava por clínica" desde a unificação (ADR-015)
+
+- **O que a IA afirmou:** na ADR-015 e na matriz, que depois da unificação o isolamento dos lembretes dependia de `EnfileirarLembretes` percorrer as clínicas e filtrar por `tenant_id`. A afirmação vinha do mapeamento do plugin, que descreve o HEAD, e foi aplicada ao commit da unificação.
+- **Evidência que denunciou (revisor adversário):** `git show 827b1b7:app/Console/Commands/EnfileirarLembretes.php` consulta os agendamentos de todas as clínicas de uma vez (`whereRaw("inicio between now() and ...")`), sem `tenant_id`. O laço por clínica só aparece em `git show 81c9949:...`, o hotfix de 2022-11-08.
+- **Correção:** a ADR-015 e a matriz passaram a separar o que valia em `827b1b7` do que vale no HEAD. Lição: uma afirmação sobre o HEAD não vale para um commit antigo sem `git show <commit>:<arquivo>`.
+
+### 9. Data fora da janela da decisão (ADR-001 e ADR-002)
+
+- **O que a IA fez:** datou as ADRs 001 e 002 em 2019-04-02, a data do kickoff.
+- **Evidência que denunciou (revisor adversário):** o único commit que implementa cada decisão é de 2019-04-01 (`c5c258b`, `92b00f0`). A janela do avaliador vai do primeiro registro ao último commit que implementa, então seria [2019-04-01, 2019-04-01], e 2019-04-02 cairia fora dela.
+- **Correção:** as duas passaram para 2019-04-01, que coincide com os commits citados. As ADR-003 e ADR-004 ficaram em 2019-04-02, porque os commits delas vêm depois.
+
+### 10. Fim do e-mail como canal datado sem prova (corrige parte do erro 1)
+
+- **O que a IA afirmou:** no erro 1 e na ADR-008, que o e-mail deixou de ser canal em 2020, com base no `LEMBRETES_CANAL=sms` de `ecca671` e na frase "um canal pra todo mundo".
+- **Evidência que denunciou (revisor adversário):** o `.env.example` é exemplo de desenvolvimento, não a configuração de produção, e a própria fonte fala em liberação gradual ("o resto na semana que vem se não aparecer problema", #arquitetura 65). Nenhuma fonte confirma quando o e-mail parou.
+- **Correção:** a ADR-008 agora diz que o canal único era o plano, cita a frase de 2023 "sai SMS como antes" (#geral 86) e marca `Needs Input` sobre quando o e-mail deixou de ser usado. O descarte da remoção do `EmailCanal` continua de pé, apoiado em `16d93d2` (a fábrica não conhece mais o e-mail) e no "como antes".
+
+## 2026-12-02: revisão adversária (Fase 3)
+
+Os três revisores trouxeram cerca de 40 apontamentos. Todos foram conferidos na fonte antes de aplicar:
+
+| Tipo | Exemplos | Quantos |
+|---|---|---|
+| Referência de linha ambígua ou errada | "linha 59" sem arquivo, depois de um trecho de outro arquivo; erro 500 na linha 13 do postmortem, não na 11 | ~10 |
+| Inferência apresentada como fato | "capacidade compartilhada" da VPS; "a unificação ficou liberada"; "a VPS foi desligada" (era plano); "aplicação em contêineres" | ~9 |
+| Benefício ou custo sem fonte | "Positivas" do Postgres montadas por inferência (o RLS foi descartado, não é benefício); a API no monólito como custo | ~4 |
+| Commit descrito errado | `4381c6b` não cria as rotas da API (quem cria o grupo `v1` é `e75f608`); upgrades de Postgres só no compose de desenvolvimento | ~4 |
+| Citação não literal | "correta" no lugar de "correto"; "quase não mexeu" no lugar de "quase não mexemos" | 2 |
+| Atribuição | a clínica reproduzindo o 404 (foi o Marcos); a Helena como decisora da criptografia (estava em cópia); a Juliana no versionamento da API | 3 |
+| Formal | "Relações: nenhuma" em ADR de que outra depende; ligações no corpo sem relação nos metadados | 3 |
+| Fato errado sobre o histórico | erros 8, 9 e 10 acima | 3 |
+
+Aceitos com ajuste: a sugestão de um termo fora do vocabulário ("é pré-condição da ADR-015") foi trocada por outra regra. ADR que não declara relação não tem linha de Relações, e dois `relates to` sustentados pelas fontes entraram (001↔009, 003↔006). Depois das correções, as conferências automáticas voltaram a zero falhas, agora com 12 relações.
 
 ---
 
