@@ -87,6 +87,27 @@ Regras: motivos, alternativas e consequências vêm das fontes, o resto é Needs
 Reporte SOMENTE problemas reais, cada um com o trecho, o problema, a evidência e a correção sugerida.
 ```
 
+## 2026-12-02: índice das ADRs (Fase 4)
+
+O `docs/adrs/README.md` traz:
+
+- a tabela das 16 ADRs com número, título, status, data e link;
+- a linha do tempo;
+- o diagrama Mermaid das relações;
+- 8 candidatos descartados, com evidência e justificativa pelos 3 Es.
+
+A linha do tempo ficou em tabela, não em diagrama, de propósito: o enunciado exige que nenhuma seta do Mermaid deixe de existir nos metadados, e uma linha do tempo desenhada com setas entre ADRs criaria setas que não são relações.
+
+O `verificar-adrs.sh` ganhou a conferência do índice:
+
+- cada ADR na tabela com o mesmo status e a mesma data dos metadados;
+- as setas do Mermaid iguais às relações dos metadados, inclusive no tipo;
+- pelo menos 4 descartes, todos com hash ou rastro.
+
+Resultado: 12 setas para 12 relações, 8 descartes, 0 falhas. Testado plantando uma data errada, uma seta a mais e uma a menos: acusou as 3.
+
+A renderização não deu para testar localmente: o navegador do app abre arquivos locais como imagem estática, sem rodar o Mermaid. Ficou para conferir no GitHub depois do push, que é onde o avaliador olha.
+
 ---
 
 ## Erros da IA percebidos
