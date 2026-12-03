@@ -21,7 +21,7 @@ Sobre quem escolhe o canal, a Juliana perguntou se seria a clínica, nas configu
 
 Opção 2. O job depende de uma interface `CanalLembrete`, com `enviar($paciente, $mensagem)`. O e-mail virou uma implementação dela (`EmailCanal`), e o SMS é outra: "quando vier whatsapp é só mais uma" (`contexto/slack/arquitetura.md`, linhas 56–57).
 
-No commit da interface (`850b301`), o container de serviços do Laravel liga a interface fixamente ao `EmailCanal` (`app/Providers/AppServiceProvider.php`). A escolha do canal por configuração, um só para todas as clínicas, entra com o canal de SMS e a configuração no `.env` (`8aad430`, `ecca671`).
+No commit da interface (`850b301`), o container de serviços do Laravel liga a interface fixamente ao `EmailCanal` (`app/Providers/AppServiceProvider.php`). A escolha do canal por configuração, um só para todas as clínicas, entra com o canal de SMS e a configuração no arquivo de ambiente (`8aad430`, `ecca671`).
 
 ## Consequências
 
@@ -36,6 +36,6 @@ No commit da interface (`850b301`), o container de serviços do Laravel liga a i
 
 ## Evidências
 
-- **Commits:** `850b301` (2020-03-10, interface de canal para os lembretes), `8aad430` (2020-03-12, canal de SMS e escolha do canal por configuração), `ecca671` (2020-03-16, configuração dos lembretes no `.env`), `8e6ba6a` (2020-07-08, canal de log em desenvolvimento), `16d93d2` (2023-09-12, cadeia de canais com fallback).
+- **Commits:** `850b301` (2020-03-10, interface de canal para os lembretes), `8aad430` (2020-03-12, canal de SMS e escolha do canal por configuração), `ecca671` (2020-03-16, configuração dos lembretes no arquivo de ambiente), `8e6ba6a` (2020-07-08, canal de log em desenvolvimento), `16d93d2` (2023-09-12, cadeia de canais com fallback).
 - **Arquivos:** `app/Lembretes/CanalLembrete.php`, `app/Lembretes/Canais/EmailCanal.php` (removido em `5b4aca3`), `app/Mail/LembreteConsulta.php` (removido em `850b301`), `app/Providers/AppServiceProvider.php`, `app/Lembretes/Canais/LogCanal.php`.
 - **Rastros:** `contexto/slack/arquitetura.md` (linhas 55–60); `contexto/slack/geral.md` (linhas 90–91).

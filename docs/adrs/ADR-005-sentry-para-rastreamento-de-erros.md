@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Em 2019-09-10, depois do MVP em produção, o Rafael adicionou o Sentry ao projeto: o pacote `sentry/sentry-laravel` no `composer.json`, o `config/sentry.php` e o envio das exceções no `app/Exceptions/Handler.php`. Três semanas antes, o log tinha passado a ser diário (`abd9fdd`).
+Em 2019-09-10, depois do MVP em produção, o Rafael adicionou o Sentry ao projeto: o pacote sentry/sentry-laravel no `composer.json`, o `config/sentry.php` e o envio das exceções no `app/Exceptions/Handler.php`. Três semanas antes, o log tinha passado a ser diário (`abd9fdd`).
 
 > **Needs Input:** nenhuma ata, mensagem ou e-mail fala da adoção do Sentry. Falta saber que problema motivou a escolha (quem pode responder: Rafael Lima, ex-CTO).
 

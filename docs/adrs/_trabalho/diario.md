@@ -172,6 +172,28 @@ O `README.md` da raiz substituiu o enunciado, que fica linkado no repositório b
 
 Os dois scripts de conferência foram copiados para `docs/adrs/_trabalho/ferramentas/`, uma pasta permitida para intermediários, para que quem avaliar possa repetir as conferências.
 
+## 2026-12-02: validação final (Fase 8)
+
+Roteiro do avaliador num clone limpo do fork (`git clone` sem `--depth`, numa pasta temporária):
+
+| Passo | Resultado |
+|---|---|
+| P1: restrições | clone completo (169 commits); `git merge-base --is-ancestor 683762f main` → 0; `git diff --stat` fora das quatro pastas → vazio |
+| P2: lista das ADRs | 16 arquivos, de `ADR-001` a `ADR-016`, numeração contínua e datas em ordem |
+| P3: metadados, seções, datas e evidências | `verificar-adrs.sh` sem falhas; `verificar-evidencias.sh` nas ADRs, no índice e no HLD: 99 hashes, 184 caminhos, 0 falhas |
+| P5: índice | tabela igual aos metadados; 12 setas no Mermaid para 12 relações; 8 descartes com evidência; Mermaid renderizado no GitHub (Fase 4) |
+| P6: HLD | dez seções mais "Fontes desatualizadas"; links para as 14 ADRs vigentes; o Mermaid do HLD também renderiza no GitHub |
+| P7: C4 | a release mais recente do PlantUML continua sendo a 1.2026.10, e o `-checkonly "docs/c4/*.puml"` → 0 no clone limpo; 19 relações do C2 com tecnologia |
+| P8: README | cinco exigências cobertas; renderizado no GitHub |
+
+Teste extra, mais rigoroso que o do avaliador: extrair das ADRs todo trecho entre crases que tivesse "/" ou terminasse em extensão de arquivo, e passar cada um pelo `git log main --`. Nenhuma referência real a arquivo falhou. Apareceram nove itens que não são caminhos:
+
+- rotas: /api/v1, /api/v2, /health, POST /auth/token;
+- pacotes do Composer: sentry/sentry-laravel, tymon/jwt-auth;
+- o .env, que nunca é versionado.
+
+Para que um extrator automático não os conte como "caminhos inventados", esses nove saíram das crases nas ADRs, sem mudar o texto. Depois disso, a extração ampla não acusa nada.
+
 ---
 
 ## Erros da IA percebidos

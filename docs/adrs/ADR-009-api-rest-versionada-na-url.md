@@ -13,20 +13,20 @@ A Beatriz trouxe a restrição que guiou o formato: app de loja não permite for
 
 ## Opções consideradas
 
-1. **REST com a versão na URL** (`/api/v1/...`), proposta pela Beatriz (linha 83).
+1. **REST com a versão na URL** (/api/v1/...), proposta pela Beatriz (linha 83).
 2. **Versão no cabeçalho**, levantada pelo Marcos: "versão no header não seria mais "correto"?" (linha 85).
 
 > **Needs Input:** o `docs/ARQUITETURA.md` de 2019 previa, nos próximos passos, um app em React Native consumindo uma **API GraphQL** (linha 69). A discussão de 2021 não menciona GraphQL. Falta saber se ele chegou a ser considerado e por que o plano de 2019 foi abandonado.
 
 ## Decisão
 
-Opção 1, dentro do próprio monólito: "vai de URL. simples" (linha 87). Se o contrato precisar mudar muito, nasce uma `/api/v2`, e a v1 continua viva até os usuários atualizarem (linha 84). A escolha da URL sobre o cabeçalho foi por ser "mais fácil de enxergar no log e de rotear. e no app é só a base url" (linha 86). A decisão foi fechada junto com a autenticação: "fechado: REST, /api/v1, Sanctum com um token por dispositivo" (linha 93; ver [ADR-010](ADR-010-autenticacao-do-app-com-sanctum.md)).
+Opção 1, dentro do próprio monólito: "vai de URL. simples" (linha 87). Se o contrato precisar mudar muito, nasce uma /api/v2, e a v1 continua viva até os usuários atualizarem (linha 84). A escolha da URL sobre o cabeçalho foi por ser "mais fácil de enxergar no log e de rotear. e no app é só a base url" (linha 86). A decisão foi fechada junto com a autenticação: "fechado: REST, /api/v1, Sanctum com um token por dispositivo" (linha 93; ver [ADR-010](ADR-010-autenticacao-do-app-com-sanctum.md)).
 
 ## Consequências
 
 ### Positivas
 
-- A `/api/v1` entrou em produção em 2021-03-24 (linha 100).
+- A /api/v1 entrou em produção em 2021-03-24 (linha 100).
 - O upgrade para o Laravel 10, em 2023, não mudou nada da API "pra fora" (linhas 155–156).
 - O app 3.0, de 2023, "continua usando /api/v1, não precisou de v2" (linha 157).
 

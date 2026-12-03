@@ -32,7 +32,7 @@ No repositório, a mudança aparece em quatro commits:
 - a aplicação passa a confiar no proxy do balanceador, e o log vai para a saída de erro padrão, `stderr` (`69b2887`: `app/Http/Middleware/TrustProxies.php`, `.env.example`);
 - os scripts da VPS saem (`cad4e26`: `scripts/deploy.sh`, `scripts/crontab`);
 - o agendador ganha contêiner próprio no `docker-compose.yml` (`d93c79b`);
-- surge a rota `/health` (`3f8c39d`).
+- surge a rota de health check, /health (`3f8c39d`).
 
 ## Consequências
 

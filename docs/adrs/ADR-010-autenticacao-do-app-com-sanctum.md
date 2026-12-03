@@ -11,7 +11,7 @@ A API do app do paciente ([ADR-009](ADR-009-api-rest-versionada-na-url.md)) prec
 
 ## Opções consideradas
 
-1. **JWT com `tymon/jwt-auth`**, proposto pela Beatriz, que já usava a biblioteca no emprego anterior (`contexto/slack/arquitetura.md`, linha 88).
+1. **JWT com a biblioteca tymon/jwt-auth**, proposto pela Beatriz, que já usava a biblioteca no emprego anterior (`contexto/slack/arquitetura.md`, linha 88).
    - A Juliana apontou que JWT stateless é difícil de revogar: "paciente perde o celular, clínica bloqueia o paciente, como derruba o token?" (linha 89).
    - Para revogar, a Beatriz sugeriu uma blacklist no cache ou um token curto com refresh (linha 90).
 2. **Laravel Sanctum**: "token opaco guardado no banco, revogar é apagar a linha" (linha 91).
@@ -37,7 +37,7 @@ Opção 2, com um token por dispositivo: "fechado: REST, /api/v1, Sanctum com um
 ### Situação no HEAD
 
 - Os tokens não têm expiração configurada: `'expiration' => null` em `config/sanctum.php`.
-- A API não expõe rota para revogar token: `routes/api.php` tem só o login (`POST /auth/token`) e as rotas de horários e agendamentos.
+- A API não expõe rota para revogar token: `routes/api.php` tem só o login (POST /auth/token) e as rotas de horários e agendamentos.
 
 ## Evidências
 

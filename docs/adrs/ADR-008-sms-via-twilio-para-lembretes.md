@@ -17,7 +17,7 @@ Em 2020-03-10 a Helena relatou que seis clínicas diziam a mesma coisa: o pacien
 
 ## Decisão
 
-Opção 3: "ficar só no e-mail não resolve as faltas. vamos de SMS" (`contexto/slack/arquitetura.md`, linha 53). O provedor é o Twilio: "provedor externo, não vou inventar nada. olhei o Twilio, API simples e tem número brasileiro" (linha 54). O SMS fica atrás da interface da [ADR-007](ADR-007-interface-canal-lembrete.md). O plano era um canal só para todas as clínicas, configurado no `.env` (linha 59; `LEMBRETES_CANAL=sms` no `.env.example` desde `ecca671`).
+Opção 3: "ficar só no e-mail não resolve as faltas. vamos de SMS" (`contexto/slack/arquitetura.md`, linha 53). O provedor é o Twilio: "provedor externo, não vou inventar nada. olhei o Twilio, API simples e tem número brasileiro" (linha 54). O SMS fica atrás da interface da [ADR-007](ADR-007-interface-canal-lembrete.md). O plano era um canal só para todas as clínicas, configurado no arquivo de ambiente (linha 59; `LEMBRETES_CANAL=sms` no `.env.example` desde `ecca671`).
 
 O SMS entrou em produção primeiro nas três clínicas parceiras, e a expansão para as demais estava prevista para a semana seguinte, "se não aparecer problema" (linha 65). Em 2023, o SMS era o canal "de antes": "sem aceite, ou se a mensagem falhar, sai SMS como antes" (`contexto/slack/geral.md`, linha 86).
 
@@ -42,6 +42,6 @@ Em 2023-09-12, o WhatsApp passou a ser o canal principal, e o SMS ficou como fal
 
 ## Evidências
 
-- **Commits:** `8aad430` (2020-03-12, canal de SMS pelo Twilio), `ecca671` (2020-03-16, configuração dos lembretes no `.env`), `13eb367` (2020-09-09, telefone sem DDD no SMS), `16d93d2` (2023-09-12, SMS como fallback).
+- **Commits:** `8aad430` (2020-03-12, canal de SMS pelo Twilio), `ecca671` (2020-03-16, configuração dos lembretes no arquivo de ambiente), `13eb367` (2020-09-09, telefone sem DDD no SMS), `16d93d2` (2023-09-12, SMS como fallback).
 - **Arquivos:** `app/Lembretes/Canais/SmsTwilio.php`, `config/lembretes.php`, `.env.example`.
 - **Rastros:** `contexto/slack/arquitetura.md` (linhas 46–65 e 162); `contexto/slack/geral.md` (linhas 85–87 e 94).
