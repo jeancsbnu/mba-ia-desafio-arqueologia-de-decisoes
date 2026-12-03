@@ -158,6 +158,20 @@ Comparação com o rascunho do plugin:
 
 Resultado: `docs/c4/horalis-c1.puml`, `horalis-c2.puml` e `horalis-c3.puml`, com `-checkonly` terminando em 0 e as 19 relações do C2 com tecnologia.
 
+## 2026-12-02: README do processo (Fase 7)
+
+O `README.md` da raiz substituiu o enunciado, que fica linkado no repositório base. Ele foi escrito a partir deste diário, com:
+
+- o mapa da entrega e uma ordem de leitura;
+- as ferramentas de IA e o papel de cada uma;
+- as fases na ordem em que aconteceram;
+- 5 prompts (o pedido inicial, literal, e quatro escritos ou adaptados para plugins e subagentes);
+- 5 dos 11 erros da IA, com a evidência e a correção de cada um;
+- os `Needs Input` e a divergência;
+- os comandos para repetir as conferências.
+
+Os dois scripts de conferência foram copiados para `docs/adrs/_trabalho/ferramentas/`, uma pasta permitida para intermediários, para que quem avaliar possa repetir as conferências.
+
 ---
 
 ## Erros da IA percebidos
