@@ -134,6 +134,30 @@ Conferências:
 - as 14 ADRs em vigor linkadas, e nenhuma substituída;
 - mecanismos extintos só aparecem na seção "Fontes desatualizadas".
 
+## 2026-12-02: diagramas C4 (Fase 6)
+
+O gerador de C4 do curso (`diagrams-generator`, agente `c4-diagram-generator`) parte de um FDD, que o repositório não tem. A decisão foi entregar a ele o `docs/HLD.md` no lugar, com a saída numa pasta temporária fora do repositório e sem PNG, e usar o resultado como rascunho de comparação. Prompt adaptado do comando `c4-generate`:
+
+```text
+Generate C4 diagrams from the Feature Design Document located at <clone>/docs/HLD.md
+Output folder: <scratchpad>/c4-plugin
+PNG generation: disabled (--no-images)
+[...]
+Environment constraints (mandatory): the document above is a High Level Design (not an FDD) describing the system as it is today; use it as the FDD. Write files ONLY inside the output folder above (absolute path). Do not create, edit or delete anything inside the repository folder.
+```
+
+Em paralelo, os três níveis foram escritos a partir do HLD e do código, com a biblioteca C4 da stdlib do PlantUML (`!include <C4/...>`). Cada nível foi compilado com o mesmo `-checkonly` do avaliador assim que ficou pronto, e renderizado em PNG fora do repositório para conferir a legibilidade.
+
+Comparação com o rascunho do plugin:
+
+- O plugin gerou também o nível 4 (`horalis-c4.puml`, diagrama de classes), que está fora do escopo do desafio. Foi descartado.
+- O C2 dele tinha 4 relações sem tecnologia (paciente→app e as três relações com o Redis) e não ligava o agendador ao Sentry. O critério do C2 exige tecnologia em toda relação (erro 11).
+- O C3 dele tinha 12 componentes, e o final tem 15: autenticação, disponibilidade e tratamento de exceções viraram componentes próprios.
+- Aproveitado do plugin: a versão exata do nginx (1.27.5) e uma nota no C2 explicando o que é desenvolvimento (versionado) e o que é produção (só nos rastros).
+- Nos dois casos, nada extinto aparece nos diagramas.
+
+Resultado: `docs/c4/horalis-c1.puml`, `horalis-c2.puml` e `horalis-c3.puml`, com `-checkonly` terminando em 0 e as 19 relações do C2 com tecnologia.
+
 ---
 
 ## Erros da IA percebidos
@@ -200,6 +224,14 @@ Conferências:
 - **O que a IA afirmou:** no erro 1 e na ADR-008, que o e-mail deixou de ser canal em 2020, com base no `LEMBRETES_CANAL=sms` de `ecca671` e na frase "um canal pra todo mundo".
 - **Evidência que denunciou (revisor adversário):** o `.env.example` é exemplo de desenvolvimento, não a configuração de produção, e a própria fonte fala em liberação gradual ("o resto na semana que vem se não aparecer problema", #arquitetura 65). Nenhuma fonte confirma quando o e-mail parou.
 - **Correção:** a ADR-008 agora diz que o canal único era o plano, cita a frase de 2023 "sai SMS como antes" (#geral 86) e marca `Needs Input` sobre quando o e-mail deixou de ser usado. O descarte da remoção do `EmailCanal` continua de pé, apoiado em `16d93d2` (a fábrica não conhece mais o e-mail) e no "como antes".
+
+### 11. Relações sem tecnologia no C2 (minha versão e a do plugin)
+
+- **O que a IA fez:**
+  - na minha primeira versão do C2, a relação do paciente com o app ficou sem tecnologia;
+  - no rascunho do plugin, quatro relações ficaram sem tecnologia: paciente→app, aplicação→Redis, agendador→Redis e worker→Redis.
+- **Evidência que denunciou:** o critério do C2 diz que "cada relação diz a tecnologia ou o protocolo usado". Contando os argumentos de cada `Rel(...)` (três em vez de quatro), as falhas apareceram. A compilação não acusa isso: o `-checkonly` passa com ou sem tecnologia.
+- **Correção:** a relação do meu C2 ganhou "Interface do aplicativo móvel", e o rascunho do plugin não foi usado. As 19 relações do C2 final têm tecnologia.
 
 ## 2026-12-02: revisão adversária (Fase 3)
 
